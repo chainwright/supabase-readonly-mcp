@@ -1,0 +1,6 @@
+{
+	"private": true,
+	"type": "module",
+	"scripts": { "test": "node remote.mjs" },
+	"dependencies": { "@modelcontextprotocol/client": "2.6.0", "pg": "8.23.1" }
+}

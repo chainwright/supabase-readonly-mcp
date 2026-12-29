@@ -1,0 +1,3 @@
+[functions.readonly-sql]
+# The function checks its own bearer token, so agents don't need a project JWT.
+verify_jwt = false
