@@ -53,7 +53,7 @@ if (process.argv[2] === "refuses") {
 		"responses through a view": "select count(*) from outbox",
 		"longer timeout": "select set_config('statement_timeout', '0', false), pg_sleep(8)",
 		"responses through an error": "select headers::text::int from net._http_response",
-		"201 rows": "select id from orders limit 201", "one huge value": "select repeat('x', 60000)",
+		"201 rows": "select id from orders limit 201", "one huge value": "select repeat('x', 60000)", "values too big to send": "select repeat('x', 90000000) from generate_series(1, 5)",
 		"slow query": "select count(*) from orders a, orders b, orders c",
 	};
 	await Promise.all(Object.entries(refused).map(async ([name, sql]) => { const x = await query(sql); check(`refused: ${name}`, x.error, x.text); }));
@@ -63,6 +63,10 @@ if (process.argv[2] === "refuses") {
 	check("an error while running doesn't quote the value", r.error && !r.text.includes("secret-"), r.text);
 	r = await query("select id from orders limit 200");
 	check("200 rows are fine", !r.error, r.text);
+	const exact = ["'{\"id\": 12345678901234567890}'::jsonb", "'NaN'::float8", "timestamptz '2026-12-29 10:00:00.123456+00'", "'infinity'::timestamptz", "date '2026-12-29'", "interval '1 month 2 hours'", "'\\xdeadbeef'::bytea", "9007199254740993", "array[9007199254740993, null]", "'null'::jsonb"];
+	const printed = (await owner.query(`select array[${exact.map((e) => `(${e})::text`)}] as v`)).rows[0].v;
+	r = await query(`select ${exact.map((e, i) => `${e} as v${i}`)}, true, false, 7, null`);
+	check("values are what Postgres prints", r.text.includes(`"rows":${JSON.stringify([[...printed, true, false, 7, null]])}`), `${r.text} ${JSON.stringify(printed)}`);
 	check("nothing changed and nothing was sent", (await counts()) === before, `${before} ${await counts()}`);
 }
 check("401 without the key", (await fetch(MCP_URL, { method: "POST", body: "{}" })).status === 401);

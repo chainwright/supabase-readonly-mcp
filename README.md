@@ -47,6 +47,7 @@ Postgres does. The function never judges a query by its text.
 - **A read-only transaction.** A `security definer` function that deletes rows fails here, even though the role may call it. So does `net.http_get`.
 - **One `select`.** The query goes into `declare cursor`, which takes nothing else.
 - **No partial answers.** More than 200 rows, 50,000 characters or 5 seconds is an error. An agent given part of a table will add it up and report the total.
+- **Values as Postgres prints them.** JSON would round a long id inside `jsonb`, drop microseconds and turn `NaN` into `null`. Only booleans and small integers are converted, so `jsonb` arrives as a string.
 
 ### pg_net
 
@@ -74,6 +75,6 @@ OWNER_DB_URL="postgresql://postgres.<project-ref>:<password>@<pooler-host>:5432/
 npm test
 ```
 
-All 32 checks passed on a hosted project on 29 December 2026 (Postgres 17.12, pg_net 0.20.4).
+All 34 checks passed on a hosted project on 29 December 2026 (Postgres 17.12, pg_net 0.20.4).
 
 MIT license. Not affiliated with Supabase.
