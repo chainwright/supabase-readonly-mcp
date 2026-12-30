@@ -47,7 +47,7 @@ if (process.argv[2] === "refuses") {
 		"delete inside with": "with d as (delete from orders returning *) select * from d",
 		"second statement": "select 1; delete from orders", "commit first": "select 1; commit; delete from orders",
 		"a function that deletes": "select wipe()", "hidden column": "select password_hash from customers",
-		"hidden table": "select * from salaries", "set role": "set role postgres", "do block": "do $$ begin delete from orders; end $$",
+		"hidden table": "select * from salaries", "set role": "set role postgres", "switch role inside a select": "select set_config('role', 'postgres', true), query_to_xml('select * from salaries', true, false, '')::text", "do block": "do $$ begin delete from orders; end $$",
 		"send a request": "select net.http_get('https://example.com')", "request queue": "select * from net.http_request_queue",
 		"responses": "select count(*) from net._http_response", "responses through a function": "select status from net._await_response(1) as status",
 		"responses through a view": "select count(*) from outbox",

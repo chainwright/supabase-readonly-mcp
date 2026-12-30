@@ -43,7 +43,7 @@ The agent gets two tools, `list_tables` and `query`.
 
 Postgres does. The function never judges a query by its text.
 
-- **Its own login.** `agent_reader` belongs to no other role, so `reset role` leads nowhere. Before each call the function asks Postgres what the role can do, and refuses to run if it can write to a table, bypass row-level security, or open connections through the `http` or `dblink` extension.
+- **Its own login.** `agent_reader` belongs to no other role, so `reset role` leads nowhere. Before each call the function asks Postgres what the role can do, and refuses to run if it can write to a table, bypass row-level security, switch to a role with more access than its own, or open connections through the `http` or `dblink` extension.
 - **A read-only transaction.** A `security definer` function that deletes rows fails here, even though the role may call it. So does `net.http_get`.
 - **One `select`.** The query goes into `declare cursor`, which takes nothing else.
 - **No partial answers.** More than 200 rows, 50,000 characters or 5 seconds is an error. An agent given part of a table will add it up and report the total.
@@ -59,6 +59,7 @@ This protects queries that come through the server. Anyone holding the role's pa
 
 - The agent can read everything the role can, and whoever runs the agent sees it.
 - Everyone with the token shares one role. If each user should see their own rows, use [Supabase Auth with MCP](https://supabase.com/docs/guides/getting-started/byo-mcp) instead.
+- A query can change session settings, and `auth.uid()` reads one (`request.jwt.claims`). A policy that relies on `auth.uid()` or `current_setting(...)` doesn't hold back the agent, so give its role policies that don't.
 - A heavy query can hold a connection for 5 seconds.
 - `security definer` functions and views owned by `postgres` skip row-level security. The role can call any function in a schema it can use, unless you revoke that.
 
@@ -75,6 +76,6 @@ OWNER_DB_URL="postgresql://postgres.<project-ref>:<password>@<pooler-host>:5432/
 npm test
 ```
 
-All 34 checks passed on a hosted project on 29 December 2026 (Postgres 17.12, pg_net 0.20.4).
+All 35 checks passed on a hosted project on 29 December 2026 (Postgres 17.12, pg_net 0.20.4).
 
 MIT license. Not affiliated with Supabase.

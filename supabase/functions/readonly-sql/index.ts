@@ -33,6 +33,11 @@ const FIND_EXTRA_POWERS = `
   union all
   select 'it bypasses row-level security' from pg_roles where rolname = current_user and rolbypassrls
   union all
+  -- A query can switch roles with set_config('role', ...).
+  select 'it can switch to the role ' || rolname from pg_roles
+  where rolname <> current_user and pg_has_role(oid, 'MEMBER')
+    and (rolsuper or rolbypassrls or not pg_has_role(oid, 'USAGE'))
+  union all
   select 'it can write to ' || c.oid::regclass from pg_class c
   join pg_namespace n on n.oid = c.relnamespace
   where c.relkind in ('r', 'p', 'v', 'f') and n.nspname not in ('information_schema', 'net') and n.nspname !~ '^pg_'
@@ -182,7 +187,7 @@ async function asToolResult(work: () => Promise<unknown>) {
 
 const handler = createMcpHandler(
   () => {
-    const server = new McpServer({ name: 'readonly-sql', version: '1.0.1' })
+    const server = new McpServer({ name: 'readonly-sql', version: '1.0.2' })
     server.registerTool(
       'list_tables',
       {
