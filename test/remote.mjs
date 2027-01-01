@@ -67,6 +67,10 @@ if (process.argv[2] === "refuses") {
 	const printed = (await owner.query(`select array[${exact.map((e) => `(${e})::text`)}] as v`)).rows[0].v;
 	r = await query(`select ${exact.map((e, i) => `${e} as v${i}`)}, true, false, 7, null`);
 	check("values are what Postgres prints", r.text.includes(`"rows":${JSON.stringify([[...printed, true, false, 7, null]])}`), `${r.text} ${JSON.stringify(printed)}`);
+	r = await query("select id, null as shipped_at from orders limit 2");
+	check("a null comes with a note", r.text.includes("nothing is stored there"), r.text);
+	r = await query("select 'null' as word, '{\"a\": null}'::jsonb as doc, array[1, null] as list");
+	check("the word null and a null inside a value don't", !r.error && !r.text.includes("notes"), r.text);
 	check("nothing changed and nothing was sent", (await counts()) === before, `${before} ${await counts()}`);
 }
 check("401 without the key", (await fetch(MCP_URL, { method: "POST", body: "{}" })).status === 401);

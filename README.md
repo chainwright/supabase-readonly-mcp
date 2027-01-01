@@ -48,6 +48,7 @@ Postgres does. The function never judges a query by its text.
 - **One `select`.** The query goes into `declare cursor`, which takes nothing else.
 - **No partial answers.** More than 200 rows, 50,000 characters or 5 seconds is an error. An agent given part of a table will add it up and report the total.
 - **Values as Postgres prints them.** JSON would round a long id inside `jsonb`, drop microseconds and turn `NaN` into `null`. Only booleans and small integers are converted, so `jsonb` arrives as a string.
+- **A null comes with a note.** Models like to read an empty `shipped_at` as "not shipped yet". The note says the tool can't tell what the null means. If you know, say so in your agent's instructions.
 
 ### pg_net
 
@@ -76,6 +77,6 @@ OWNER_DB_URL="postgresql://postgres.<project-ref>:<password>@<pooler-host>:5432/
 npm test
 ```
 
-All 35 checks passed on a hosted project on 29 December 2026 (Postgres 17.12, pg_net 0.20.4).
+All 37 checks passed on a hosted project on 1 January 2027 (Postgres 17.12, pg_net 0.20.4).
 
 MIT license. Not affiliated with Supabase.
